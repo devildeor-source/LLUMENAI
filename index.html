@@ -1,1 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLUMEN AI</title>
+  <script>
+    try {
+      if (localStorage.getItem("llumen_dark_mode") === "1") {
+        document.documentElement.classList.add("dark-mode");
+      }
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f9;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --icon-bg: #f3f4f6;
+      --icon-border: #d1d5db;
+      --icon-color: #374151;
+      --send-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color-scheme: light;
+    }
 
+    html.dark-mode {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f3a;
+      --icon-bg: #1f242e;
+      --icon-border: #374151;
+      --icon-color: #e5e7eb;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .main-layout {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 18px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    #theme-toggle-btn {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 500;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--icon-border);
+      background: var(--icon-bg);
+      color: var(--icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    #theme-toggle-btn:hover {
+      border-color: var(--muted);
+    }
+
+    #theme-toggle-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .brand-heading {
+      text-align: center;
+      padding: 10px 0 4px 0;
+      flex: 0 0 auto;
+    }
+
+    .brand-heading h1 {
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      letter-spacing: 0.36em;
+      padding-left: 0.36em;
+      margin: 0;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .brand-heading p {
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      margin: 5px 0 0 0;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .clean-chat {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding-top: 38px;
+      overflow: hidden;
+    }
+
+    .chat-actions {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      padding: 0 2px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--icon-bg);
+      border: 1px solid var(--icon-border);
+      color: var(--icon-color);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--muted);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .messages-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 10px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message-row {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .message-row.user-row {
+      align-items: flex-end;
+    }
+
+    .message-row.bot-row {
+      align-items: flex-start;
+    }
+
+    .message-content {
+      max-width: 82%;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .message-content.pending {
+      color: var(--muted);
+    }
+
+    .message-image {
+      max-width: min(320px, 78%);
+      border-radius: 12px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .message-content pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      white-space: pre;
+    }
+
+    .message-content code {
+      background: var(--surface);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    .message-content pre code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    .command-deck {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .command-input-wrap {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    #llumen-txt-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 24px;
+      max-height: 130px;
+      resize: none;
+      width: 100%;
+      display: block;
+    }
+
+    #llumen-txt-input::placeholder {
+      color: var(--muted);
+    }
+
+    .command-toolbar {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .attach-chip {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--icon-border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .attach-chip:hover {
+      background: var(--surface);
+    }
+
+    .mic-btn {
+      margin-left: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 0;
+      border: 1px solid var(--icon-border);
+      background: var(--icon-bg);
+      color: var(--icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mic-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .mic-btn.mic-listening {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--send-bg);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-note {
+      flex: 0 0 auto;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-left: 8px;
+      min-height: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .main-layout {
+        padding: 12px 10px 10px 10px;
+      }
+      .message-content {
+        max-width: 88%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="theme-toggle-btn" type="button" title="Switch to Dark Mode" aria-label="Toggle Dark Mode"></button>
+
+  <main class="main-layout">
+    <header class="brand-heading">
+      <h1>LLUMEN AI</h1>
+      <p>BUILT BY FUZZYKERNEL</p>
+    </header>
+
+    <section class="clean-chat" aria-label="Chat messages">
+      <div class="chat-actions">
+        <button class="icon-btn" id="copy-btn" type="button" title="Copy last reply" aria-label="Copy last reply">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button class="icon-btn" id="share-btn" type="button" title="Share conversation" aria-label="Share conversation">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <button class="icon-btn" id="clear-btn" type="button" title="Clear chat" aria-label="Clear chat">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+      <div class="messages-wrap" id="messages-wrap"></div>
+    </section>
+
+    <div class="command-deck">
+      <div class="command-input-wrap">
+        <textarea id="llumen-txt-input" rows="1" placeholder="Ask LLUMEN AI..."></textarea>
+      </div>
+      <div class="command-toolbar">
+        <input id="file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif" hidden />
+        <button class="attach-chip" id="attach-btn" type="button">+ PDF / Image</button>
+        <button class="mic-btn" id="llumen-mic-btn" type="button" title="Voice input" aria-label="Voice input">
+          <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <button class="send-btn" id="send-btn" type="button" aria-label="Send message">↑</button>
+      </div>
+    </div>
+
+    <div class="status-note" id="status-note"></div>
+  </main>
+
+  <script>
+    // Replace ONLY this value with your real Render Web Service URL (no angle brackets, no trailing slash).
+    const API_BASE_URL = "https://YOUR-SERVICE-NAME.onrender.com";
+
+    const IMAGE_EXTS = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
+    const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+    const MAX_PDF_BYTES = 15 * 1024 * 1024;
+
+    const state = {
+      documentContext: "",
+      pendingImageDataUrl: null,
+      pendingImageName: "",
+      openrouterMessages: [],
+      transcript: [],
+      busy: false,
+    };
+
+    const messagesWrap = document.getElementById("messages-wrap");
+    const txtInput = document.getElementById("llumen-txt-input");
+    const fileInput = document.getElementById("file-input");
+    const attachBtn = document.getElementById("attach-btn");
+    const micBtn = document.getElementById("llumen-mic-btn");
+    const sendBtn = document.getElementById("send-btn");
+    const statusNote = document.getElementById("status-note");
+    const themeBtn = document.getElementById("theme-toggle-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const shareBtn = document.getElementById("share-btn");
+    const clearBtn = document.getElementById("clear-btn");
+
+    const moonSvg = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const sunSvg = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle("dark-mode", isDark);
+      themeBtn.innerHTML = isDark ? sunSvg : moonSvg;
+      themeBtn.title = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+      try { localStorage.setItem("llumen_dark_mode", isDark ? "1" : "0"); } catch (e) {}
+    }
+
+    applyTheme(document.documentElement.classList.contains("dark-mode"));
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.documentElement.classList.contains("dark-mode"));
+    });
+
+    function getApiBase() {
+      const cleaned = API_BASE_URL.trim().replace(/\/+$/, "");
+      if (
+        !cleaned.startsWith("http") ||
+        cleaned.includes("YOUR-SERVICE-NAME") ||
+        cleaned.includes("<") ||
+        cleaned.includes(">")
+      ) {
+        return null;
+      }
+      return cleaned;
+    }
+
+    function setStatus(text) {
+      statusNote.textContent = text || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMarkdown(text) {
+      const codeBlocks = [];
+      let safe = escapeHtml(text || "");
+      safe = safe.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+      safe = safe.replace(/\n/g, "<br>");
+      safe = safe.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)]);
+      return safe;
+    }
+
+    function autoResize() {
+      txtInput.style.height = "auto";
+      txtInput.style.height = Math.min(txtInput.scrollHeight, 130) + "px";
+    }
+
+    function scrollToBottom() {
+      messagesWrap.scrollTop = messagesWrap.scrollHeight;
+    }
+
+    function appendMessage(role, text, imageDataUrl = null, pending = false) {
+      const row = document.createElement("div");
+      row.className = `message-row ${role === "user" ? "user-row" : "bot-row"}`;
+
+      if (imageDataUrl) {
+        const img = document.createElement("img");
+        img.src = imageDataUrl;
+        img.alt = "Attached image";
+        img.className = "message-image";
+        row.appendChild(img);
+      }
+
+      const content = document.createElement("div");
+      content.className = pending ? "message-content pending" : "message-content";
+      if (role === "user") {
+        content.textContent = text;
+        content.style.whiteSpace = "pre-wrap";
+      } else {
+        content.innerHTML = formatMarkdown(text);
+      }
+
+      row.appendChild(content);
+      messagesWrap.appendChild(row);
+      scrollToBottom();
+      return content;
+    }
+
+    attachBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+
+      const dotIdx = file.name.lastIndexOf(".");
+      const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : "";
+
+      if (ext === ".pdf") {
+        const apiBase = getApiBase();
+        if (!apiBase) {
+          setStatus("Replace API_BASE_URL in index.html with your real Render URL first.");
+          return;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          setStatus("PDF exceeds the 15 MB limit.");
+          return;
+        }
+        setStatus("Extracting PDF text...");
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch(`${apiBase}/api/extract-pdf`, {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(`Error: ${data.detail || "Failed to read PDF."}`);
+            return;
+          }
+          state.documentContext = data.document_context || "";
+          setStatus(data.status || "PDF loaded.");
+        } catch (err) {
+          setStatus(`Error uploading PDF: ${err.message}`);
+        }
+      } else if (IMAGE_EXTS.includes(ext)) {
+        if (file.size > MAX_IMAGE_BYTES) {
+          setStatus("Image exceeds the 5 MB limit.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.pendingImageDataUrl = reader.result;
+          state.pendingImageName = file.name;
+          setStatus(`Image attached: ${file.name}`);
+        };
+        reader.onerror = () => setStatus("Error reading image file.");
+        reader.readAsDataURL(file);
+      } else {
+        setStatus("Unsupported file type. Upload a PDF or image.");
+      }
+    });
+
+    async function sendMessage() {
+      if (state.busy) return;
+      const apiBase = getApiBase();
+      if (!apiBase) {
+        setStatus("Replace API_BASE_URL in index.html with your real Render URL first.");
+        return;
+      }
+
+      const rawText = txtInput.value.trim();
+      const imageToSend = state.pendingImageDataUrl;
+      if (!rawText && !imageToSend) return;
+
+      const promptText = rawText || "Describe and analyze this image.";
+      txtInput.value = "";
+      autoResize();
+
+      appendMessage("user", promptText, imageToSend);
+      state.transcript.push({ role: "User", text: promptText });
+
+      const pendingEl = appendMessage("assistant", "Thinking...", null, true);
+      const wakeTimer = setTimeout(() => {
+        if (pendingEl.classList.contains("pending")) {
+          pendingEl.textContent = "Waking server (first request after idle can take ~30–60s)...";
+        }
+      }, 4000);
+
+      state.busy = true;
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${apiBase}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: rawText,
+            document_context: state.documentContext,
+            pending_image_data_url: imageToSend,
+            openrouter_messages: state.openrouterMessages,
+          }),
+        });
+
+        clearTimeout(wakeTimer);
+        let data;
+        try {
+          data = await res.json();
+        } catch (parseErr) {
+          throw new Error(`Invalid server response (HTTP ${res.status})`);
+        }
+
+        if (!res.ok) {
+          throw new Error(data.detail || `Server error (HTTP ${res.status})`);
+        }
+
+        const replyText = data.reply || "";
+        pendingEl.classList.remove("pending");
+        pendingEl.innerHTML = formatMarkdown(replyText);
+        state.transcript.push({ role: "LLUMEN AI", text: replyText });
+
+        if (!data.error && Array.isArray(data.openrouter_messages)) {
+          state.openrouterMessages = data.openrouter_messages;
+        }
+        if (imageToSend) {
+          state.pendingImageDataUrl = null;
+          state.pendingImageName = "";
+          setStatus(state.documentContext ? "PDF context active." : "");
+        }
+        scrollToBottom();
+      } 
